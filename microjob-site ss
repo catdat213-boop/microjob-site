@@ -1,0 +1,23 @@
+import { useState, useEffect } from "react"; import { Card, CardContent } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input";
+
+// simple local database using browser storage const getUsers = () => JSON.parse(localStorage.getItem("users") || "[]"); const saveUsers = (u) => localStorage.setItem("users", JSON.stringify(u));
+
+export default function App() { const [page, setPage] = useState("login"); const [user, setUser] = useState(""); const [pass, setPass] = useState(""); const [amount, setAmount] = useState(""); const [users, setUsers] = useState([]);
+
+useEffect(()=>{ setUsers(getUsers()) },[])
+
+const register = () => { if(!user || !pass) return alert("Enter username & password"); const newUsers=[...users,{user,pass,balance:0}]; saveUsers(newUsers); setUsers(newUsers); alert("Registered. Pay 15tk to activate."); setPage("login"); }
+
+const login = () => { if(user==="admin" && pass==="admin123") return setPage("admin"); const found = users.find(u=>u.user===user && u.pass===pass); if(found) setPage("dashboard"); else alert("Wrong login"); }
+
+const withdrawRequest = () => { const reqs = JSON.parse(localStorage.getItem("withdraw")||"[]"); reqs.push({user,amount}); localStorage.setItem("withdraw",JSON.stringify(reqs)); alert("Request sent to admin"); }
+
+// LOGIN PAGE if(page==="login") return ( <div className="min-h-screen flex items-center justify-center bg-gray-100"> <Card className="w-[350px] p-6 space-y-3"> <h1 className="text-2xl font-bold text-center">MicroJob Login</h1> <Input placeholder="Username" onChange={(e)=>setUser(e.target.value)} /> <Input type="password" placeholder="Password" onChange={(e)=>setPass(e.target.value)} /> <Button onClick={login}>Login</Button> <Button variant="outline" onClick={()=>setPage("register")}>Create Account</Button> <Button variant="outline" onClick={()=>setPage("activate")}>Account Not Active?</Button> </Card> </div> );
+
+// REGISTER PAGE if(page==="register") return ( <div className="min-h-screen flex items-center justify-center bg-gray-100"> <Card className="w-[350px] p-6 space-y-3"> <h1 className="text-xl font-bold">Register</h1> <Input placeholder="Username" onChange={(e)=>setUser(e.target.value)} /> <Input type="password" placeholder="Password" onChange={(e)=>setPass(e.target.value)} /> <Button onClick={register}>Register</Button> </Card> </div> );
+
+// ACTIVATE PAGE if(page==="activate") return ( <div className="min-h-screen flex items-center justify-center bg-gray-100"> <Card className="w-[420px] p-6 text-center space-y-2"> <h1 className="text-xl font-bold">Account Activation Fee</h1> <p>Activation Fee: <b>15 Taka</b></p> <p>bKash: 01739658731 (Send Money)</p> <p>Nagad: 01324032604 (Send Money)</p> <Button onClick={()=>setPage("login")}>Back</Button> </Card> </div> );
+
+// DASHBOARD if(page==="dashboard") return ( <div className="p-6 space-y-4"> <h1 className="text-3xl font-bold">User Dashboard</h1> <div className="grid grid-cols-3 gap-3"> <Card><CardContent>Facebook Sell Jobs</CardContent></Card> <Card><CardContent>Instagram Sell Jobs</CardContent></Card> <Card><CardContent>Gmail Sell Jobs</CardContent></Card> </div> <Card className="p-4 space-y-2"> <h2 className="text-xl">Withdraw</h2> <Input placeholder="Amount" onChange={(e)=>setAmount(e.target.value)} /> <Button onClick={withdrawRequest}>Request Withdraw</Button> </Card> </div> );
+
+// ADMIN PANEL if(page==="admin"){ const reqs = JSON.parse(localStorage.getItem("withdraw")||"[]"); return ( <div className="p-6 space-y-4"> <h1 className="text-3xl font-bold">Admin Panel</h1> <h2 className="text-xl">Withdraw Requests</h2> {reqs.map((r,i)=>( <Card key={i} className="p-3 flex justify-between"> <span>{r.user} → {r.amount}৳</span> <Button onClick={()=>alert("Pay via bKash/Nagad/Rocket")}>Mark Paid</Button> </Card> ))} </div> ) } }
